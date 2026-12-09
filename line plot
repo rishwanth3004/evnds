@@ -1,0 +1,42 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import requests
+
+# NOAA API URL
+url = "https://www.ncei.noaa.gov/access/services/data/v1"
+
+# Select dataset and date range
+params = {
+    "dataset": "daily-summaries",
+    "stations": "USW00094728",
+    "startDate": "2023-01-01",
+    "endDate": "2023-12-31",
+    "format": "json",
+    "dataTypes": "TMIN,TMAX",
+    "units": "metric"
+}
+
+# Get data from NOAA
+response = requests.get(url, params=params)
+response.raise_for_status()
+
+# Convert data into DataFrame
+data = pd.DataFrame(response.json())
+
+# Select temperature columns
+data = data[["DATE", "TMIN", "TMAX"]]
+
+# Remove missing values
+data = data.dropna()
+
+# Create scatter plot
+plt.scatter(data["TMIN"], data["TMAX"], color="blue")
+
+# Add labels and title
+plt.xlabel("Minimum Temperature (°C)")
+plt.ylabel("Maximum Temperature (°C)")
+plt.title("NOAA Weather Data Scatter Plot")
+
+# Display graph
+plt.grid(True)
+plt.show()
